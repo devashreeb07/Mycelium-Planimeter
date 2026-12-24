@@ -4,7 +4,7 @@ import { BoundaryWheel } from './wheel.js';
 import { Planimeter } from './planimeter.js';
 import { getLevelConfig } from './levels.js';
 
-export function createInitialState(width = 0, height = 0) {
+export function createInitialState(width = 0, height = 0, levelNumber = 1) {
   const grid = new Grid(CONFIG.gridSize);
   if (width > 0 && height > 0) {
     grid.resize(width, height);
@@ -25,7 +25,7 @@ export function createInitialState(width = 0, height = 0) {
   planimeter.configureForGrid(grid);
   planimeter.solve(cx, cy);
 
-  const level = getLevelConfig(1, grid);
+  const level = getLevelConfig(levelNumber, grid);
   if (level.dormantCells) {
     for (const d of level.dormantCells) {
       grid.setCell(d.col, d.row, 3);
@@ -37,6 +37,7 @@ export function createInitialState(width = 0, height = 0) {
     time: 0,
     level: level.number,
     levelName: level.name,
+    theme: level.theme || 'tutorial',
     levelComplete: false,
     blueprint: level.blueprint,
     area: 0,

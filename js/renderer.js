@@ -7,10 +7,17 @@ export class Renderer {
     this.ctx = canvas.getContext('2d');
     this.envCanvas = document.createElement('canvas');
     this.envCtx = this.envCanvas.getContext('2d');
+    this.theme = 'tutorial';
     this.spores = [];
     this.width = 0;
     this.height = 0;
     this.resize();
+  }
+
+  setTheme(theme) {
+    if (this.theme === theme) return;
+    this.theme = theme || 'tutorial';
+    this.buildEnvironment();
   }
 
   resize() {
@@ -61,6 +68,7 @@ export class Renderer {
     const rand = this.seededRandom(42);
 
     // 1. Deep subterranean cavern radial gradient
+    const isDeepGrove = this.theme === 'deep-grove';
     const bgGrad = ctx.createRadialGradient(
       w * 0.5,
       h * 0.48,
@@ -69,9 +77,9 @@ export class Renderer {
       h * 0.5,
       Math.max(w, h) * 0.72
     );
-    bgGrad.addColorStop(0, CONFIG.colors.cavernCenter);
-    bgGrad.addColorStop(0.65, CONFIG.colors.background);
-    bgGrad.addColorStop(1, CONFIG.colors.cavernEdge);
+    bgGrad.addColorStop(0, isDeepGrove ? '#102429' : CONFIG.colors.cavernCenter);
+    bgGrad.addColorStop(0.65, isDeepGrove ? '#0a1216' : CONFIG.colors.background);
+    bgGrad.addColorStop(1, isDeepGrove ? '#05080b' : CONFIG.colors.cavernEdge);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 

@@ -19,8 +19,11 @@ const tutRoll = document.getElementById('tut-roll');
 const tutTrace = document.getElementById('tut-trace');
 const tutAlign = document.getElementById('tut-align');
 const tutExact = document.getElementById('tut-exact');
+const tutorialCard = document.getElementById('tutorial-card');
 const completeBanner = document.getElementById('complete-banner');
+const completeTitle = document.getElementById('complete-title');
 const completeSummary = document.getElementById('complete-summary');
+const btnNextLevel = document.getElementById('btn-next-level');
 const btnReplay = document.getElementById('btn-replay');
 
 const renderer = new Renderer(canvas);
@@ -68,10 +71,16 @@ function toggleRunning() {
   updateHUD();
 }
 
-function resetGame() {
-  state = createInitialState(renderer.width, renderer.height);
+function loadLevel(levelNumber) {
+  state = createInitialState(renderer.width, renderer.height, levelNumber);
+  renderer.setTheme(state.theme);
   completeBanner.classList.add('hidden');
+  tutorialCard.style.display = state.level === 1 ? '' : 'none';
   updateHUD();
+}
+
+function resetGame() {
+  loadLevel(state.level);
 }
 
 function handleResize() {
@@ -101,7 +110,9 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
       state.running = false;
       state.tutorial.exactMatch = true;
       state.resources += CONFIG.completionBonus;
-      state.statusMessage = `Level 1 Complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
+      completeTitle.textContent = `${state.levelName.split(':')[0]} Complete!`;
+      btnNextLevel.style.display = state.level < 2 ? '' : 'none';
+      state.statusMessage = `${state.levelName.split(':')[0]} Complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
       completeSummary.textContent = `Area: ${comparison.area} / ${comparison.target} • Accuracy: 100% • Spores: ${state.resources} • Score: ${state.score}`;
       completeBanner.classList.remove('hidden');
     } else {
@@ -230,6 +241,7 @@ function loop(now) {
 window.addEventListener('resize', handleResize);
 btnStart.addEventListener('click', toggleRunning);
 btnReset.addEventListener('click', resetGame);
+btnNextLevel.addEventListener('click', () => loadLevel(state.level + 1));
 btnReplay.addEventListener('click', resetGame);
 
 updateHUD();
