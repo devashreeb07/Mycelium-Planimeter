@@ -63,6 +63,7 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     targetCompleted: false,
     accuracy: 0,
     resources: level.initialResources,
+    energy: CONFIG.maxEnergy,
     biomass: CONFIG.initialBiomass,
     score: CONFIG.initialScore,
     grid,

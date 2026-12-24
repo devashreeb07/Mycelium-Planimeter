@@ -12,6 +12,7 @@ const btnReset = document.getElementById('btn-reset');
 const statArea = document.getElementById('stat-area');
 const statTarget = document.getElementById('stat-target');
 const statResources = document.getElementById('stat-resources');
+const statEnergy = document.getElementById('stat-energy');
 const statBiomass = document.getElementById('stat-biomass');
 const statScore = document.getElementById('stat-score');
 const barrierHud = document.getElementById('barrier-hud');
@@ -59,6 +60,10 @@ function updateHUD() {
   statArea.textContent = state.area.toFixed(0);
   statTarget.textContent = String(state.targetArea);
   statResources.textContent = String(state.resources);
+  const pct = Math.max(0, Math.round(state.energy));
+  statEnergy.textContent = `${pct}%`;
+  statEnergy.style.color =
+    pct <= 25 ? '#e05c5c' : pct <= 55 ? '#e2b857' : '#7ce89f';
   statBiomass.textContent = String(state.biomass);
   statScore.textContent = String(state.score);
   if (state.level >= 2) {
@@ -114,6 +119,10 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
 
   if (newlyClaimed > 0) {
     state.resources += newlyClaimed * CONFIG.claimReward;
+    state.energy = Math.min(
+      CONFIG.maxEnergy,
+      state.energy + newlyClaimed * CONFIG.energyClaimRestore
+    );
   }
 
   if (comparison.status === 'match') {
@@ -176,7 +185,13 @@ function setBoundaryAt(cell, button) {
       updateHUD();
       return;
     }
+    if (state.energy < CONFIG.energyTraceCost) {
+      state.statusMessage = 'Network energy depleted! Enclose territory or press R to reset.';
+      updateHUD();
+      return;
+    }
     state.resources -= CONFIG.traceCost;
+    state.energy = Math.max(0, state.energy - CONFIG.energyTraceCost);
     state.grid.setCell(cell.col, cell.row, target);
     state.boundaryWheel.triggerPulse();
     for (const w of state.secondaryWheels) w.triggerPulse();
@@ -262,6 +277,9 @@ function loop(now) {
 
   if (state.running) {
     state.time += dt;
+    if (!state.levelComplete && state.energy > 0) {
+      state.energy = Math.max(0, state.energy - dt * 0.6);
+    }
   }
 
   if (state.level >= 2 && !state.levelComplete) {

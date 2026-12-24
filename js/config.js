@@ -26,4 +26,7 @@ export const CONFIG = {
   traceCost: 1,
   claimReward: 2,
   completionBonus: 15,
+  maxEnergy: 100,
+  energyTraceCost: 4,
+  energyClaimRestore: 6,
 };
