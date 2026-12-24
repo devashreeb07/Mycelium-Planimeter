@@ -179,6 +179,7 @@ function setBoundaryAt(cell, button) {
     state.resources -= CONFIG.traceCost;
     state.grid.setCell(cell.col, cell.row, target);
     state.boundaryWheel.triggerPulse();
+    for (const w of state.secondaryWheels) w.triggerPulse();
     state.tutorial.traced = true;
     checkAlignmentChallenge();
     recordTracePoint(cell);
@@ -277,6 +278,12 @@ function loop(now) {
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
   const half = state.grid.cellSize / 2;
   state.boundaryWheel.update(targetCell.x + half, targetCell.y + half, dt);
+  for (const w of state.secondaryWheels) {
+    const mirrorCol = Math.max(0, state.grid.cols - 1 - state.cursor.col);
+    const mirrorRow = Math.max(0, state.grid.rows - 1 - state.cursor.row);
+    const mPos = state.grid.cellToScreen(mirrorCol, mirrorRow);
+    w.update(mPos.x + half, mPos.y + half, dt);
+  }
   if (!state.tutorial.rolled && state.boundaryWheel.revolutions >= 0.25) {
     state.tutorial.rolled = true;
     updateTutorialUI();

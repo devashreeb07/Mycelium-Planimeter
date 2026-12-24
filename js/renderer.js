@@ -667,6 +667,11 @@ export class Renderer {
     this.drawTracePath(state.grid, state.tracePath);
     this.drawPlanimeter(state.planimeter);
     this.drawBoundaryWheel(state.boundaryWheel);
+    if (state.secondaryWheels) {
+      for (const w of state.secondaryWheels) {
+        this.drawBoundaryWheel(w);
+      }
+    }
     this.drawSpores(now);
     this.drawOrigin();
     this.drawCanvasInfo();

@@ -22,6 +22,13 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
   const cy = center.y + grid.cellSize / 2;
   boundaryWheel.reset(cx, cy);
 
+  const secondaryWheels = [];
+  if (levelNumber >= 3) {
+    const mirrorWheel = new BoundaryWheel(Math.floor(grid.cellSize * 0.5), 6);
+    mirrorWheel.reset(cx, cy);
+    secondaryWheels.push(mirrorWheel);
+  }
+
   const planimeter = new Planimeter();
   planimeter.configureForGrid(grid);
   planimeter.solve(cx, cy);
@@ -61,6 +68,7 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     grid,
     cursor,
     boundaryWheel,
+    secondaryWheels,
     planimeter,
     hoveredCell: null,
     tracePath: [],
