@@ -10,7 +10,7 @@ const statScore = document.getElementById('stat-score');
 const statusText = document.getElementById('status-text');
 
 const renderer = new Renderer(canvas);
-let state = createInitialState();
+let state = createInitialState(renderer.width, renderer.height);
 let lastFrameTime = performance.now();
 
 function updateHUD() {
@@ -30,8 +30,24 @@ function toggleRunning() {
 }
 
 function resetGame() {
-  state = createInitialState();
+  state = createInitialState(renderer.width, renderer.height);
   updateHUD();
+}
+
+function handleResize() {
+  renderer.resize();
+  state.grid.resize(renderer.width, renderer.height);
+}
+
+function handleMouseMove(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  state.hoveredCell = state.grid.screenToCell(x, y);
+}
+
+function handleMouseLeave() {
+  state.hoveredCell = null;
 }
 
 function loop(now) {
@@ -46,7 +62,9 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-window.addEventListener('resize', () => renderer.resize());
+window.addEventListener('resize', handleResize);
+canvas.addEventListener('mousemove', handleMouseMove);
+canvas.addEventListener('mouseleave', handleMouseLeave);
 btnStart.addEventListener('click', toggleRunning);
 btnReset.addEventListener('click', resetGame);
 

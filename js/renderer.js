@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { CELL_STATE } from './grid.js';
 
 export class Renderer {
   constructor(canvas) {
@@ -206,30 +207,77 @@ export class Renderer {
     this.ctx.drawImage(this.envCanvas, 0, 0, this.width, this.height);
   }
 
-  drawGrid() {
-    const step = CONFIG.gridSize;
+  drawGrid(grid, hoveredCell) {
+    if (!grid || grid.cols === 0 || grid.rows === 0) return;
+
     const ctx = this.ctx;
+    const size = grid.cellSize;
+    const ox = grid.offsetX;
+    const oy = grid.offsetY;
+    const gw = grid.width;
+    const gh = grid.height;
 
     ctx.save();
+
+    // Subtle darkened playfield surface for clear boundary contrast
+    ctx.fillStyle = 'rgba(7, 13, 10, 0.34)';
+    ctx.fillRect(ox, oy, gw, gh);
+
+    // Draw claimed and boundary cells
+    for (let r = 0; r < grid.rows; r++) {
+      for (let c = 0; c < grid.cols; c++) {
+        const cell = grid.cells[r][c];
+        if (cell === CELL_STATE.EMPTY) continue;
+
+        const x = ox + c * size;
+        const y = oy + r * size;
+        if (cell === CELL_STATE.CLAIMED) {
+          ctx.fillStyle = 'rgba(77, 201, 122, 0.24)';
+          ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        } else if (cell === CELL_STATE.BOUNDARY) {
+          ctx.fillStyle = 'rgba(226, 184, 87, 0.38)';
+          ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        }
+      }
+    }
+
+    // Hover highlight for tracing feedback
+    if (hoveredCell && grid.inBounds(hoveredCell.col, hoveredCell.row)) {
+      const hx = ox + hoveredCell.col * size;
+      const hy = oy + hoveredCell.row * size;
+      ctx.fillStyle = 'rgba(124, 232, 159, 0.14)';
+      ctx.fillRect(hx + 1, hy + 1, size - 2, size - 2);
+      ctx.strokeStyle = CONFIG.colors.mycelium;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(hx + 1, hy + 1, size - 2, size - 2);
+    }
+
+    // Internal grid lines
     ctx.lineWidth = 1;
-
-    for (let x = 0; x <= this.width; x += step) {
-      const isMajor = (x / step) % 4 === 0;
+    for (let c = 0; c <= grid.cols; c++) {
+      const x = ox + c * size + 0.5;
+      const isMajor = c % 4 === 0;
       ctx.strokeStyle = isMajor ? CONFIG.colors.gridMajor : CONFIG.colors.gridLine;
       ctx.beginPath();
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, this.height);
+      ctx.moveTo(x, oy);
+      ctx.lineTo(x, oy + gh);
       ctx.stroke();
     }
 
-    for (let y = 0; y <= this.height; y += step) {
-      const isMajor = (y / step) % 4 === 0;
+    for (let r = 0; r <= grid.rows; r++) {
+      const y = oy + r * size + 0.5;
+      const isMajor = r % 4 === 0;
       ctx.strokeStyle = isMajor ? CONFIG.colors.gridMajor : CONFIG.colors.gridLine;
       ctx.beginPath();
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(this.width, y + 0.5);
+      ctx.moveTo(ox, y);
+      ctx.lineTo(ox + gw, y);
       ctx.stroke();
     }
+
+    // Outer boundary frame
+    ctx.strokeStyle = 'rgba(124, 232, 159, 0.32)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(ox + 0.5, oy + 0.5, gw - 1, gh - 1);
 
     ctx.restore();
   }
@@ -273,23 +321,9 @@ export class Renderer {
 
   render(state) {
     this.clear();
-    this.drawGrid();
+    this.drawGrid(state.grid, state.hoveredCell);
     this.drawSpores(performance.now() / 1000);
     this.drawOrigin();
     this.drawCanvasInfo();
-
-    if (!state.running && state.nodes.length === 0) {
-      this.ctx.save();
-      this.ctx.fillStyle = CONFIG.colors.textMuted;
-      this.ctx.font = '500 14px system-ui, -apple-system, sans-serif';
-      this.ctx.textAlign = 'center';
-      this.ctx.textBaseline = 'middle';
-      this.ctx.fillText(
-        'Subterranean fungal grove ready',
-        this.width / 2,
-        this.height / 2 + 28
-      );
-      this.ctx.restore();
-    }
   }
 }
