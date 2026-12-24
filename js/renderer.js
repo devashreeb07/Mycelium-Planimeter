@@ -237,6 +237,20 @@ export class Renderer {
         } else if (cell === CELL_STATE.BOUNDARY) {
           ctx.fillStyle = 'rgba(226, 184, 87, 0.38)';
           ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        } else if (cell === CELL_STATE.DORMANT) {
+          ctx.fillStyle = 'rgba(92, 48, 56, 0.5)';
+          ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+          ctx.strokeStyle = 'rgba(224, 108, 108, 0.65)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x + size / 2, y + size / 2, size * 0.24, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x + size * 0.36, y + size * 0.36);
+          ctx.lineTo(x + size * 0.64, y + size * 0.64);
+          ctx.moveTo(x + size * 0.64, y + size * 0.36);
+          ctx.lineTo(x + size * 0.36, y + size * 0.64);
+          ctx.stroke();
         }
       }
     }

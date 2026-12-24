@@ -17,7 +17,12 @@ export function getLevelConfig(levelNumber, grid) {
         rows: bpRows,
         label: `Trace around (${bpCols}×${bpRows} = ${bpCols * bpRows})`,
       },
-      hint: 'Level 1 Tutorial: Trace a closed boundary around the dashed 3×2 chamber to enclose 6 cells.',
+      dormantCells: [
+        { col: Math.max(0, startCol - 2), row: startRow + 1 },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 1), row: startRow },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 2), row: startRow + 1 },
+      ],
+      hint: 'Level 1 Tutorial: Avoid dormant spore dead-ends and enclose the exact 3×2 chamber (6 cells).',
     };
   }
 

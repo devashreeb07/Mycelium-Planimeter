@@ -97,9 +97,11 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
   if (comparison.status === 'match') {
     if (!state.targetCompleted) {
       state.targetCompleted = true;
+      state.levelComplete = true;
+      state.running = false;
       state.tutorial.exactMatch = true;
       state.resources += CONFIG.completionBonus;
-      state.statusMessage = `Target complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
+      state.statusMessage = `Level 1 Complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
       completeSummary.textContent = `Area: ${comparison.area} / ${comparison.target} • Accuracy: 100% • Spores: ${state.resources} • Score: ${state.score}`;
       completeBanner.classList.remove('hidden');
     } else {
@@ -121,8 +123,13 @@ function recordTracePoint(cell) {
 }
 
 function setBoundaryAt(cell, button) {
-  if (!cell) return;
+  if (!cell || state.levelComplete) return;
   const current = state.grid.getCell(cell.col, cell.row);
+  if (current === CELL_STATE.DORMANT) {
+    state.statusMessage = 'Dormant spore dead-end — trace around it!';
+    updateHUD();
+    return;
+  }
   const target = button === 2 ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
   state.cursor = { col: cell.col, row: cell.row };
 

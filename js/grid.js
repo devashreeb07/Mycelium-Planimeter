@@ -4,6 +4,7 @@ export const CELL_STATE = {
   EMPTY: 0,
   CLAIMED: 1,
   BOUNDARY: 2,
+  DORMANT: 3,
 };
 
 export class Grid {

@@ -26,12 +26,18 @@ export function createInitialState(width = 0, height = 0) {
   planimeter.solve(cx, cy);
 
   const level = getLevelConfig(1, grid);
+  if (level.dormantCells) {
+    for (const d of level.dormantCells) {
+      grid.setCell(d.col, d.row, 3);
+    }
+  }
 
   return {
     running: false,
     time: 0,
     level: level.number,
     levelName: level.name,
+    levelComplete: false,
     blueprint: level.blueprint,
     area: 0,
     targetArea: level.targetArea,
