@@ -26,7 +26,12 @@ export function getLevelConfig(levelNumber, grid) {
         { col: startCol + 1, row: Math.max(0, startRow - 2) },
         { col: startCol + 2, row: Math.min(grid.rows - 1, startRow + bpRows + 1) },
       ],
-      hint: 'Level 2: Navigate the deeper fungal grove and enclose the exact 4×3 chamber (12 cells).',
+      barriers: [
+        { col: Math.max(0, startCol - 3), row: startRow + 1, color: 'red' },
+        { col: startCol, row: Math.max(0, startRow - 2), color: 'amber' },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 2), row: startRow + 2, color: 'cyan' },
+      ],
+      hint: 'Level 2: Route around dormant spores and red, amber, and cyan barriers to enclose the 4×3 chamber.',
     };
   }
 

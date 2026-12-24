@@ -31,6 +31,13 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
       grid.setCell(d.col, d.row, 3);
     }
   }
+  if (level.barriers) {
+    const barrierMap = { red: 4, amber: 5, cyan: 6 };
+    for (const b of level.barriers) {
+      const code = barrierMap[b.color];
+      if (code) grid.setCell(b.col, b.row, code);
+    }
+  }
 
   return {
     running: false,

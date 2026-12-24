@@ -1,7 +1,7 @@
 import { CONFIG } from './config.js';
 import { createInitialState } from './state.js';
 import { Renderer } from './renderer.js';
-import { CELL_STATE } from './grid.js';
+import { CELL_STATE, isBarrierCell } from './grid.js';
 import { InputController } from './input.js';
 import { encloseTerritory, calculateMetrics, compareWithTarget } from './territory.js';
 
@@ -138,6 +138,17 @@ function setBoundaryAt(cell, button) {
   const current = state.grid.getCell(cell.col, cell.row);
   if (current === CELL_STATE.DORMANT) {
     state.statusMessage = 'Dormant spore dead-end — trace around it!';
+    updateHUD();
+    return;
+  }
+  if (isBarrierCell(current)) {
+    const label =
+      current === CELL_STATE.BARRIER_RED
+        ? 'Red'
+        : current === CELL_STATE.BARRIER_AMBER
+        ? 'Amber'
+        : 'Cyan';
+    state.statusMessage = `${label} barrier — impassable! Trace around it.`;
     updateHUD();
     return;
   }

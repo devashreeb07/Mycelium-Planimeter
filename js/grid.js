@@ -5,7 +5,18 @@ export const CELL_STATE = {
   CLAIMED: 1,
   BOUNDARY: 2,
   DORMANT: 3,
+  BARRIER_RED: 4,
+  BARRIER_AMBER: 5,
+  BARRIER_CYAN: 6,
 };
+
+export function isBarrierCell(cell) {
+  return (
+    cell === CELL_STATE.BARRIER_RED ||
+    cell === CELL_STATE.BARRIER_AMBER ||
+    cell === CELL_STATE.BARRIER_CYAN
+  );
+}
 
 export class Grid {
   constructor(cellSize = CONFIG.gridSize) {

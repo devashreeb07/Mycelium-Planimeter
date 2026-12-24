@@ -259,6 +259,29 @@ export class Renderer {
           ctx.moveTo(x + size * 0.64, y + size * 0.36);
           ctx.lineTo(x + size * 0.36, y + size * 0.64);
           ctx.stroke();
+        } else if (
+          cell === CELL_STATE.BARRIER_RED ||
+          cell === CELL_STATE.BARRIER_AMBER ||
+          cell === CELL_STATE.BARRIER_CYAN
+        ) {
+          const palette =
+            cell === CELL_STATE.BARRIER_RED
+              ? { fill: 'rgba(224, 92, 92, 0.34)', stroke: '#e05c5c' }
+              : cell === CELL_STATE.BARRIER_AMBER
+              ? { fill: 'rgba(226, 184, 87, 0.34)', stroke: '#e2b857' }
+              : { fill: 'rgba(77, 208, 225, 0.32)', stroke: '#4dd0e1' };
+
+          ctx.fillStyle = palette.fill;
+          ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+          ctx.strokeStyle = palette.stroke;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+
+          // Diagonal barrier bar
+          ctx.beginPath();
+          ctx.moveTo(x + 6, y + size - 6);
+          ctx.lineTo(x + size - 6, y + 6);
+          ctx.stroke();
         }
       }
     }
