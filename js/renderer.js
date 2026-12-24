@@ -328,9 +328,93 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawBoundaryWheel(wheel) {
+    if (!wheel || !wheel.initialized) return;
+
+    const ctx = this.ctx;
+    const { x, y, radius, spokeCount, angle, heading, pulse } = wheel;
+    const glowRadius = radius * (1.55 + pulse * 0.4);
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // Soft bioluminescent halo
+    const aura = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, glowRadius);
+    aura.addColorStop(0, `rgba(124, 232, 159, ${0.18 + pulse * 0.22})`);
+    aura.addColorStop(1, 'rgba(124, 232, 159, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rotating hyphae spokes
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.strokeStyle = 'rgba(124, 232, 159, 0.72)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < spokeCount; i++) {
+      const a = (i / spokeCount) * Math.PI * 2;
+      const midA = a + 0.16;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(
+        Math.cos(midA) * radius * 0.55,
+        Math.sin(midA) * radius * 0.55,
+        Math.cos(a) * radius,
+        Math.sin(a) * radius
+      );
+      ctx.stroke();
+
+      // Rim node bead
+      ctx.fillStyle = i % 2 === 0 ? CONFIG.colors.mycelium : CONFIG.colors.node;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Outer hyphae rim
+    ctx.strokeStyle = CONFIG.colors.mycelium;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Heading indicator arrow
+    ctx.save();
+    ctx.rotate(heading);
+    ctx.fillStyle = CONFIG.colors.node;
+    ctx.beginPath();
+    ctx.moveTo(radius + 7, 0);
+    ctx.lineTo(radius + 1, -4);
+    ctx.lineTo(radius + 1, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Center hub
+    ctx.fillStyle = '#0c1510';
+    ctx.strokeStyle = CONFIG.colors.node;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Minimal revolution readout
+    ctx.fillStyle = CONFIG.colors.textMuted;
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`${wheel.revolutions.toFixed(2)} rev`, 0, radius + 9);
+
+    ctx.restore();
+  }
+
   render(state) {
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor);
+    this.drawBoundaryWheel(state.boundaryWheel);
     this.drawSpores(performance.now() / 1000);
     this.drawOrigin();
     this.drawCanvasInfo();

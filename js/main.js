@@ -48,6 +48,7 @@ function setBoundaryAt(cell, button) {
   const target = button === 2 ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
   state.grid.setCell(cell.col, cell.row, target);
   state.cursor = { col: cell.col, row: cell.row };
+  state.boundaryWheel.triggerPulse();
 }
 
 function toggleCellAtCursor() {
@@ -59,6 +60,7 @@ function toggleCellAtCursor() {
     row,
     current === CELL_STATE.BOUNDARY ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY
   );
+  state.boundaryWheel.triggerPulse();
 }
 
 function moveCursor(dc, dr) {
@@ -99,6 +101,10 @@ function loop(now) {
   if (state.running) {
     state.time += dt;
   }
+
+  const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
+  const half = state.grid.cellSize / 2;
+  state.boundaryWheel.update(targetCell.x + half, targetCell.y + half, dt);
 
   renderer.render(state);
   requestAnimationFrame(loop);
