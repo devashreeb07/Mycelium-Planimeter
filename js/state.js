@@ -46,6 +46,11 @@ export function createInitialState(width = 0, height = 0) {
     planimeter,
     hoveredCell: null,
     tracePath: [],
+    tutorial: {
+      moved: false,
+      rolled: false,
+      traced: false,
+    },
     nodes: [],
     statusMessage: level.hint,
   };

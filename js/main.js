@@ -14,10 +14,20 @@ const statResources = document.getElementById('stat-resources');
 const statBiomass = document.getElementById('stat-biomass');
 const statScore = document.getElementById('stat-score');
 const statusText = document.getElementById('status-text');
+const tutMove = document.getElementById('tut-move');
+const tutRoll = document.getElementById('tut-roll');
+const tutTrace = document.getElementById('tut-trace');
 
 const renderer = new Renderer(canvas);
 let state = createInitialState(renderer.width, renderer.height);
 let lastFrameTime = performance.now();
+
+function updateTutorialUI() {
+  if (!state.tutorial) return;
+  tutMove.classList.toggle('done', state.tutorial.moved);
+  tutRoll.classList.toggle('done', state.tutorial.rolled);
+  tutTrace.classList.toggle('done', state.tutorial.traced);
+}
 
 function updateHUD() {
   statArea.textContent = state.area.toFixed(0);
@@ -27,6 +37,7 @@ function updateHUD() {
   statScore.textContent = String(state.score);
   statusText.textContent = state.statusMessage;
   btnStart.textContent = state.running ? 'Pause' : 'Start';
+  updateTutorialUI();
 }
 
 function toggleRunning() {
@@ -102,6 +113,7 @@ function setBoundaryAt(cell, button) {
     state.resources -= CONFIG.traceCost;
     state.grid.setCell(cell.col, cell.row, target);
     state.boundaryWheel.triggerPulse();
+    state.tutorial.traced = true;
     recordTracePoint(cell);
     const newlyClaimed = encloseTerritory(state.grid);
     syncTerritoryMetrics(newlyClaimed);
@@ -130,12 +142,18 @@ function moveCursor(dc, dr) {
   if (state.grid.inBounds(nextCol, nextRow)) {
     state.cursor.col = nextCol;
     state.cursor.row = nextRow;
+    state.tutorial.moved = true;
+    updateTutorialUI();
   }
 }
 
 new InputController(canvas, {
   onPointerMove(x, y, isDrawing, button) {
     const cell = state.grid.screenToCell(x, y);
+    if (cell && (!state.hoveredCell || state.hoveredCell.col !== cell.col || state.hoveredCell.row !== cell.row)) {
+      state.tutorial.moved = true;
+      updateTutorialUI();
+    }
     state.hoveredCell = cell;
     if (isDrawing && cell) {
       setBoundaryAt(cell, button);
@@ -166,6 +184,10 @@ function loop(now) {
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
   const half = state.grid.cellSize / 2;
   state.boundaryWheel.update(targetCell.x + half, targetCell.y + half, dt);
+  if (!state.tutorial.rolled && state.boundaryWheel.revolutions >= 0.25) {
+    state.tutorial.rolled = true;
+    updateTutorialUI();
+  }
   state.planimeter.solve(state.boundaryWheel.x, state.boundaryWheel.y);
 
   renderer.render(state);

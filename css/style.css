@@ -174,3 +174,51 @@ body {
   font-family: var(--font-mono);
   color: var(--accent-amber);
 }
+
+/* Compact Movement Tutorial Card */
+.tutorial-card {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.7rem 0.95rem;
+  background: rgba(14, 23, 17, 0.86);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  max-width: 265px;
+}
+
+.tutorial-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-amber);
+  margin-bottom: 0.4rem;
+}
+
+.tutorial-steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.tutorial-steps li::before {
+  content: '○ ';
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.tutorial-steps li.done {
+  color: var(--accent-spore);
+  text-decoration: line-through;
+}
+
+.tutorial-steps li.done::before {
+  content: '✓ ';
+  color: var(--accent-spore);
+}
