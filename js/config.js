@@ -22,4 +22,8 @@ export const CONFIG = {
   initialBiomass: 0,
   initialScore: 0,
   defaultTargetArea: 12,
+  initialResources: 40,
+  traceCost: 1,
+  claimReward: 2,
+  completionBonus: 15,
 };

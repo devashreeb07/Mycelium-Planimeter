@@ -1,3 +1,4 @@
+import { CONFIG } from './config.js';
 import { createInitialState } from './state.js';
 import { Renderer } from './renderer.js';
 import { CELL_STATE } from './grid.js';
@@ -9,6 +10,7 @@ const btnStart = document.getElementById('btn-start');
 const btnReset = document.getElementById('btn-reset');
 const statArea = document.getElementById('stat-area');
 const statTarget = document.getElementById('stat-target');
+const statResources = document.getElementById('stat-resources');
 const statBiomass = document.getElementById('stat-biomass');
 const statScore = document.getElementById('stat-score');
 const statusText = document.getElementById('status-text');
@@ -20,6 +22,7 @@ let lastFrameTime = performance.now();
 function updateHUD() {
   statArea.textContent = state.area.toFixed(0);
   statTarget.textContent = String(state.targetArea);
+  statResources.textContent = String(state.resources);
   statBiomass.textContent = String(state.biomass);
   statScore.textContent = String(state.score);
   statusText.textContent = state.statusMessage;
@@ -55,12 +58,22 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
   state.biomass = metrics.biomass;
   state.score = metrics.score;
 
+  if (newlyClaimed > 0) {
+    state.resources += newlyClaimed * CONFIG.claimReward;
+  }
+
   if (comparison.status === 'match') {
-    state.statusMessage = `Exact target match! ${comparison.area}/${comparison.target} cells (100% accuracy).`;
+    if (!state.targetCompleted) {
+      state.targetCompleted = true;
+      state.resources += CONFIG.completionBonus;
+      state.statusMessage = `Target complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
+    } else {
+      state.statusMessage = `Exact target match! ${comparison.area}/${comparison.target} cells (100% accuracy).`;
+    }
   } else if (comparison.status === 'over') {
     state.statusMessage = `Over target by ${comparison.delta} cell${comparison.delta === 1 ? '' : 's'} (${comparison.accuracy}% accuracy).`;
   } else if (newlyClaimed > 0) {
-    state.statusMessage = `Enclosed +${newlyClaimed} cell${newlyClaimed === 1 ? '' : 's'} — ${Math.abs(comparison.delta)} more to reach target ${comparison.target}.`;
+    state.statusMessage = `Enclosed +${newlyClaimed} cell${newlyClaimed === 1 ? '' : 's'} (+${newlyClaimed * CONFIG.claimReward} spores) — ${Math.abs(comparison.delta)} more to target.`;
   }
   updateHUD();
 }
@@ -74,16 +87,30 @@ function recordTracePoint(cell) {
 
 function setBoundaryAt(cell, button) {
   if (!cell) return;
+  const current = state.grid.getCell(cell.col, cell.row);
   const target = button === 2 ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
-  state.grid.setCell(cell.col, cell.row, target);
   state.cursor = { col: cell.col, row: cell.row };
-  state.boundaryWheel.triggerPulse();
+
+  if (current === target) return;
 
   if (target === CELL_STATE.BOUNDARY) {
+    if (state.resources < CONFIG.traceCost) {
+      state.statusMessage = 'Out of spores! Right-click a boundary cell to refund or press R to reset.';
+      updateHUD();
+      return;
+    }
+    state.resources -= CONFIG.traceCost;
+    state.grid.setCell(cell.col, cell.row, target);
+    state.boundaryWheel.triggerPulse();
     recordTracePoint(cell);
     const newlyClaimed = encloseTerritory(state.grid);
     syncTerritoryMetrics(newlyClaimed);
   } else {
+    if (current === CELL_STATE.BOUNDARY) {
+      state.resources += CONFIG.traceCost;
+    }
+    state.grid.setCell(cell.col, cell.row, target);
+    state.boundaryWheel.triggerPulse();
     state.tracePath = [];
     syncTerritoryMetrics(0);
   }
@@ -93,17 +120,8 @@ function toggleCellAtCursor() {
   const { col, row } = state.cursor;
   const current = state.grid.getCell(col, row);
   if (current === null) return;
-  const next = current === CELL_STATE.BOUNDARY ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
-  state.grid.setCell(col, row, next);
-  state.boundaryWheel.triggerPulse();
-
-  if (next === CELL_STATE.BOUNDARY) {
-    recordTracePoint({ col, row });
-    const newlyClaimed = encloseTerritory(state.grid);
-    syncTerritoryMetrics(newlyClaimed);
-  } else {
-    syncTerritoryMetrics(0);
-  }
+  const button = current === CELL_STATE.BOUNDARY ? 2 : 0;
+  setBoundaryAt({ col, row }, button);
 }
 
 function moveCursor(dc, dr) {
