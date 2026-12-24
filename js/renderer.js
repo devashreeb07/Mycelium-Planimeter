@@ -712,6 +712,26 @@ export class Renderer {
     );
     this.drawTracePath(state.grid, state.tracePath);
     this.drawPlanimeter(state.planimeter);
+    if (state.secondaryWheels && state.secondaryWheels.length > 0 && state.boundaryWheel) {
+      const ctx = this.ctx;
+      ctx.save();
+      ctx.strokeStyle =
+        state.barrierPhase === 0
+          ? 'rgba(224, 92, 92, 0.25)'
+          : state.barrierPhase === 1
+          ? 'rgba(226, 184, 87, 0.25)'
+          : 'rgba(77, 208, 225, 0.25)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 5]);
+      for (const w of state.secondaryWheels) {
+        ctx.beginPath();
+        ctx.moveTo(state.boundaryWheel.x, state.boundaryWheel.y);
+        ctx.lineTo(w.x, w.y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
     this.drawBoundaryWheel(state.boundaryWheel);
     if (state.secondaryWheels) {
       for (const w of state.secondaryWheels) {
