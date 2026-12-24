@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mycelium Planimeter</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Mycelium Planimeter</h1>
+      </div>
+
+      <div class="hud-stats" role="status" aria-live="polite">
+        <div class="stat">
+          <span class="stat-label">Area</span>
+          <span class="stat-value" id="stat-area">0.00</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Biomass</span>
+          <span class="stat-value" id="stat-biomass">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span class="stat-value" id="stat-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-start" class="btn btn-primary" type="button">Start</button>
+        <button id="btn-reset" class="btn btn-secondary" type="button">Reset</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="game-canvas" aria-label="Mycelium Planimeter game board"></canvas>
+    </main>
+
+    <footer class="status-bar">
+      <span id="status-text">Ready — click Start to begin.</span>
+      <span id="phase-label">Phase 1: Project Setup</span>
+    </footer>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
