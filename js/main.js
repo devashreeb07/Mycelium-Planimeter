@@ -1,5 +1,7 @@
 import { createInitialState } from './state.js';
 import { Renderer } from './renderer.js';
+import { CELL_STATE } from './grid.js';
+import { InputController } from './input.js';
 
 const canvas = document.getElementById('game-canvas');
 const btnStart = document.getElementById('btn-start');
@@ -37,18 +39,58 @@ function resetGame() {
 function handleResize() {
   renderer.resize();
   state.grid.resize(renderer.width, renderer.height);
+  state.cursor.col = Math.min(state.cursor.col, Math.max(0, state.grid.cols - 1));
+  state.cursor.row = Math.min(state.cursor.row, Math.max(0, state.grid.rows - 1));
 }
 
-function handleMouseMove(e) {
-  const rect = canvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  state.hoveredCell = state.grid.screenToCell(x, y);
+function setBoundaryAt(cell, button) {
+  if (!cell) return;
+  const target = button === 2 ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
+  state.grid.setCell(cell.col, cell.row, target);
+  state.cursor = { col: cell.col, row: cell.row };
 }
 
-function handleMouseLeave() {
-  state.hoveredCell = null;
+function toggleCellAtCursor() {
+  const { col, row } = state.cursor;
+  const current = state.grid.getCell(col, row);
+  if (current === null) return;
+  state.grid.setCell(
+    col,
+    row,
+    current === CELL_STATE.BOUNDARY ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY
+  );
 }
+
+function moveCursor(dc, dr) {
+  const nextCol = state.cursor.col + dc;
+  const nextRow = state.cursor.row + dr;
+  if (state.grid.inBounds(nextCol, nextRow)) {
+    state.cursor.col = nextCol;
+    state.cursor.row = nextRow;
+  }
+}
+
+new InputController(canvas, {
+  onPointerMove(x, y, isDrawing, button) {
+    const cell = state.grid.screenToCell(x, y);
+    state.hoveredCell = cell;
+    if (isDrawing && cell) {
+      setBoundaryAt(cell, button);
+    }
+  },
+  onPointerDown(x, y, button) {
+    const cell = state.grid.screenToCell(x, y);
+    state.hoveredCell = cell;
+    setBoundaryAt(cell, button);
+  },
+  onPointerLeave() {
+    state.hoveredCell = null;
+  },
+  onMoveCursor: moveCursor,
+  onToggleCell: toggleCellAtCursor,
+  onTogglePause: toggleRunning,
+  onReset: resetGame,
+});
 
 function loop(now) {
   const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
@@ -63,8 +105,6 @@ function loop(now) {
 }
 
 window.addEventListener('resize', handleResize);
-canvas.addEventListener('mousemove', handleMouseMove);
-canvas.addEventListener('mouseleave', handleMouseLeave);
 btnStart.addEventListener('click', toggleRunning);
 btnReset.addEventListener('click', resetGame);
 

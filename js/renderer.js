@@ -207,7 +207,7 @@ export class Renderer {
     this.ctx.drawImage(this.envCanvas, 0, 0, this.width, this.height);
   }
 
-  drawGrid(grid, hoveredCell) {
+  drawGrid(grid, hoveredCell, cursor) {
     if (!grid || grid.cols === 0 || grid.rows === 0) return;
 
     const ctx = this.ctx;
@@ -241,7 +241,7 @@ export class Renderer {
       }
     }
 
-    // Hover highlight for tracing feedback
+    // Hover highlight for mouse feedback
     if (hoveredCell && grid.inBounds(hoveredCell.col, hoveredCell.row)) {
       const hx = ox + hoveredCell.col * size;
       const hy = oy + hoveredCell.row * size;
@@ -278,6 +278,15 @@ export class Renderer {
     ctx.strokeStyle = 'rgba(124, 232, 159, 0.32)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(ox + 0.5, oy + 0.5, gw - 1, gh - 1);
+
+    // Active keyboard cursor indicator
+    if (cursor && grid.inBounds(cursor.col, cursor.row)) {
+      const cx = ox + cursor.col * size;
+      const cy = oy + cursor.row * size;
+      ctx.strokeStyle = CONFIG.colors.node;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx + 2, cy + 2, size - 4, size - 4);
+    }
 
     ctx.restore();
   }
@@ -321,7 +330,7 @@ export class Renderer {
 
   render(state) {
     this.clear();
-    this.drawGrid(state.grid, state.hoveredCell);
+    this.drawGrid(state.grid, state.hoveredCell, state.cursor);
     this.drawSpores(performance.now() / 1000);
     this.drawOrigin();
     this.drawCanvasInfo();

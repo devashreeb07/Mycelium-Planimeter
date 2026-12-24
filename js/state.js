@@ -7,6 +7,11 @@ export function createInitialState(width = 0, height = 0) {
     grid.resize(width, height);
   }
 
+  const cursor = {
+    col: Math.floor(grid.cols / 2),
+    row: Math.floor(grid.rows / 2),
+  };
+
   return {
     running: false,
     time: 0,
@@ -14,8 +19,9 @@ export function createInitialState(width = 0, height = 0) {
     biomass: CONFIG.initialBiomass,
     score: CONFIG.initialScore,
     grid,
+    cursor,
     hoveredCell: null,
     nodes: [],
-    statusMessage: 'Ready — click Start to begin.',
+    statusMessage: 'Use WASD/Arrows + Space or Click/Drag to trace boundaries.',
   };
 }
