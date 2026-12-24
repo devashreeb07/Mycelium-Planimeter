@@ -69,6 +69,7 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     barrierTimer: 0,
     movingSpores,
     sporeTimer: 0,
+    tempGates: level.tempGates || [],
     blueprint: level.blueprint,
     hyphaeLinks: level.hyphaeLinks || [],
     area: 0,

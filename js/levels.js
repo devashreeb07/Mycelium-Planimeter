@@ -67,6 +67,10 @@ export function getLevelConfig(levelNumber, grid) {
         { col: startCol + 2, row: startRow - 2, color: 'amber' },
         { col: startCol + bpCols + 2, row: startRow + bpRows - 2, color: 'cyan' },
       ],
+      tempGates: [
+        { col: startCol + bpCols - 2, row: startRow + bpRows + 1, activeOnPhase: 0 },
+        { col: startCol - 3, row: startRow + 1, activeOnPhase: 1 },
+      ],
       hint: 'Level 4: Navigate the fungal maze corridors and enclose the 5×5 Maze Core (25 cells).',
     };
   }

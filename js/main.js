@@ -327,6 +327,17 @@ function loop(now) {
     if (state.barrierTimer >= BARRIER_CYCLE_SECONDS) {
       state.barrierTimer = 0;
       state.barrierPhase = (state.barrierPhase + 1) % BARRIER_PHASES.length;
+      if (state.tempGates && state.tempGates.length > 0) {
+        for (const g of state.tempGates) {
+          if (!state.grid.inBounds(g.col, g.row)) continue;
+          const cell = state.grid.getCell(g.col, g.row);
+          if (state.barrierPhase === g.activeOnPhase) {
+            if (cell === CELL_STATE.EMPTY) state.grid.setCell(g.col, g.row, CELL_STATE.RESTRICTED);
+          } else if (cell === CELL_STATE.RESTRICTED) {
+            state.grid.setCell(g.col, g.row, CELL_STATE.EMPTY);
+          }
+        }
+      }
       const activeName = BARRIER_PHASES[state.barrierPhase].toUpperCase();
       state.statusMessage = `Barrier phase shifted: ${activeName} barriers are now active.`;
     }
