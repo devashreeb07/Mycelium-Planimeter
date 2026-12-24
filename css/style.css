@@ -222,3 +222,35 @@ body {
   content: '✓ ';
   color: var(--accent-spore);
 }
+
+/* Challenge Complete Banner */
+.complete-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 1.25rem 1.75rem;
+  background: rgba(12, 21, 16, 0.94);
+  border: 1px solid var(--accent-spore);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  text-align: center;
+  z-index: 10;
+}
+
+.complete-banner.hidden {
+  display: none;
+}
+
+.complete-banner h2 {
+  font-size: 1.15rem;
+  color: var(--accent-spore);
+  margin-bottom: 0.4rem;
+}
+
+.complete-banner p {
+  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  margin-bottom: 0.9rem;
+}

@@ -51,6 +51,7 @@ export function createInitialState(width = 0, height = 0) {
       rolled: false,
       traced: false,
       aligned: false,
+      exactMatch: false,
     },
     nodes: [],
     statusMessage: level.hint,

@@ -18,6 +18,10 @@ const tutMove = document.getElementById('tut-move');
 const tutRoll = document.getElementById('tut-roll');
 const tutTrace = document.getElementById('tut-trace');
 const tutAlign = document.getElementById('tut-align');
+const tutExact = document.getElementById('tut-exact');
+const completeBanner = document.getElementById('complete-banner');
+const completeSummary = document.getElementById('complete-summary');
+const btnReplay = document.getElementById('btn-replay');
 
 const renderer = new Renderer(canvas);
 let state = createInitialState(renderer.width, renderer.height);
@@ -29,6 +33,7 @@ function updateTutorialUI() {
   tutRoll.classList.toggle('done', state.tutorial.rolled);
   tutTrace.classList.toggle('done', state.tutorial.traced);
   tutAlign.classList.toggle('done', state.tutorial.aligned);
+  tutExact.classList.toggle('done', state.tutorial.exactMatch);
 }
 
 function checkAlignmentChallenge() {
@@ -65,6 +70,7 @@ function toggleRunning() {
 
 function resetGame() {
   state = createInitialState(renderer.width, renderer.height);
+  completeBanner.classList.add('hidden');
   updateHUD();
 }
 
@@ -91,8 +97,11 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
   if (comparison.status === 'match') {
     if (!state.targetCompleted) {
       state.targetCompleted = true;
+      state.tutorial.exactMatch = true;
       state.resources += CONFIG.completionBonus;
       state.statusMessage = `Target complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
+      completeSummary.textContent = `Area: ${comparison.area} / ${comparison.target} • Accuracy: 100% • Spores: ${state.resources} • Score: ${state.score}`;
+      completeBanner.classList.remove('hidden');
     } else {
       state.statusMessage = `Exact target match! ${comparison.area}/${comparison.target} cells (100% accuracy).`;
     }
@@ -214,6 +223,7 @@ function loop(now) {
 window.addEventListener('resize', handleResize);
 btnStart.addEventListener('click', toggleRunning);
 btnReset.addEventListener('click', resetGame);
+btnReplay.addEventListener('click', resetGame);
 
 updateHUD();
 requestAnimationFrame(loop);
