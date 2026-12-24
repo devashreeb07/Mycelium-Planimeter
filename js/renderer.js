@@ -54,9 +54,48 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawOrigin() {
+    const cx = Math.floor(this.width / 2) + 0.5;
+    const cy = Math.floor(this.height / 2) + 0.5;
+    const ctx = this.ctx;
+
+    ctx.save();
+    ctx.strokeStyle = CONFIG.colors.myceliumGlow;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - 12, cy);
+    ctx.lineTo(cx + 12, cy);
+    ctx.moveTo(cx, cy - 12);
+    ctx.lineTo(cx, cy + 12);
+    ctx.stroke();
+
+    ctx.fillStyle = CONFIG.colors.mycelium;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawCanvasInfo() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = CONFIG.colors.textMuted;
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(
+      `2D Canvas: ${this.width} × ${this.height}`,
+      this.width - 12,
+      this.height - 10
+    );
+    ctx.restore();
+  }
+
   render(state) {
     this.clear();
     this.drawGrid();
+    this.drawOrigin();
+    this.drawCanvasInfo();
 
     if (!state.running && state.nodes.length === 0) {
       this.ctx.save();
@@ -65,9 +104,9 @@ export class Renderer {
       this.ctx.textAlign = 'center';
       this.ctx.textBaseline = 'middle';
       this.ctx.fillText(
-        'Canvas initialized — ready for Phase 2 mechanics',
+        'Single-screen 2D Canvas ready',
         this.width / 2,
-        this.height / 2
+        this.height / 2 + 28
       );
       this.ctx.restore();
     }
