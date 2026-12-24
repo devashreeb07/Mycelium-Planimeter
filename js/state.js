@@ -5,7 +5,7 @@ import { Planimeter } from './planimeter.js';
 import { getLevelConfig } from './levels.js';
 
 export function createInitialState(width = 0, height = 0, levelNumber = 1) {
-  const cellSize = levelNumber >= 3 ? 32 : CONFIG.gridSize;
+  const cellSize = levelNumber >= 5 ? 28 : levelNumber >= 3 ? 32 : CONFIG.gridSize;
   const grid = new Grid(cellSize);
   if (width > 0 && height > 0) {
     grid.resize(width, height);

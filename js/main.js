@@ -58,7 +58,7 @@ function checkAlignmentChallenge() {
 }
 
 function updateHUD() {
-  statLevel.textContent = `${state.level}/4`;
+  statLevel.textContent = `${state.level}/5`;
   statArea.textContent = state.area.toFixed(0);
   statTarget.textContent = String(state.targetArea);
   statResources.textContent = String(state.resources);
@@ -141,9 +141,9 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
           : pctEnergy >= 30 && state.resources >= 5
           ? '★★☆ Skilled'
           : '★☆☆ Complete';
-      const isFinal = state.level >= 4;
+      const isFinal = state.level >= 5;
       completeTitle.textContent = isFinal
-        ? 'All 4 Levels Complete!'
+        ? 'The Final Grove Complete!'
         : `${state.levelName.split(':')[0]} Complete!`;
       btnNextLevel.style.display = isFinal ? 'none' : '';
       state.statusMessage = `${completeTitle.textContent} +${CONFIG.completionBonus} spores bonus (${rating}).`;
