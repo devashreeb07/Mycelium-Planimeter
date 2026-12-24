@@ -618,10 +618,45 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawHyphaeLinks(grid, hyphaeLinks, time) {
+    if (!grid || !hyphaeLinks || hyphaeLinks.length === 0) return;
+
+    const ctx = this.ctx;
+    const half = grid.cellSize / 2;
+    const pulse = 0.45 + 0.35 * Math.sin(time * 2.2);
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(77, 208, 225, ${0.22 + pulse * 0.25})`;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 6]);
+
+    for (const link of hyphaeLinks) {
+      if (!grid.inBounds(link.from.col, link.from.row) || !grid.inBounds(link.to.col, link.to.row)) {
+        continue;
+      }
+      const a = grid.cellToScreen(link.from.col, link.from.row);
+      const b = grid.cellToScreen(link.to.col, link.to.row);
+      ctx.beginPath();
+      ctx.moveTo(a.x + half, a.y + half);
+      ctx.lineTo(b.x + half, b.y + half);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(124, 232, 159, ${0.5 + pulse * 0.4})`;
+      ctx.beginPath();
+      ctx.arc(a.x + half, a.y + half, 2.5, 0, Math.PI * 2);
+      ctx.arc(b.x + half, b.y + half, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
   render(state) {
     const now = performance.now() / 1000;
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor, state.barrierPhase);
+    this.drawHyphaeLinks(state.grid, state.hyphaeLinks, now);
     this.drawBlueprint(state.grid, state.blueprint, now);
     this.drawAlignmentBeacon(
       state.grid,

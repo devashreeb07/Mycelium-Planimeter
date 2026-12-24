@@ -5,7 +5,8 @@ import { Planimeter } from './planimeter.js';
 import { getLevelConfig } from './levels.js';
 
 export function createInitialState(width = 0, height = 0, levelNumber = 1) {
-  const grid = new Grid(CONFIG.gridSize);
+  const cellSize = levelNumber >= 3 ? 32 : CONFIG.gridSize;
+  const grid = new Grid(cellSize);
   if (width > 0 && height > 0) {
     grid.resize(width, height);
   }
@@ -49,6 +50,7 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     barrierPhase: 0,
     barrierTimer: 0,
     blueprint: level.blueprint,
+    hyphaeLinks: level.hyphaeLinks || [],
     area: 0,
     targetArea: level.targetArea,
     targetCompleted: false,

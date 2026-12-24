@@ -1,4 +1,45 @@
 export function getLevelConfig(levelNumber, grid) {
+  if (levelNumber === 3) {
+    const bpCols = 5;
+    const bpRows = 4;
+    const startCol = Math.max(2, Math.floor((grid.cols - bpCols) / 2));
+    const startRow = Math.max(2, Math.floor((grid.rows - bpRows) / 2));
+
+    return {
+      number: 3,
+      name: 'Level 3: Expanded Network',
+      theme: 'deep-grove',
+      cellSize: 32,
+      targetArea: bpCols * bpRows,
+      initialResources: 56,
+      blueprint: {
+        col: startCol,
+        row: startRow,
+        cols: bpCols,
+        rows: bpRows,
+        label: `Trace around (${bpCols}×${bpRows} = ${bpCols * bpRows})`,
+      },
+      dormantCells: [
+        { col: Math.max(0, startCol - 2), row: startRow + 1 },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 1), row: startRow + 2 },
+        { col: startCol + 2, row: Math.max(0, startRow - 2) },
+        { col: startCol + 2, row: Math.min(grid.rows - 1, startRow + bpRows + 1) },
+      ],
+      barriers: [
+        { col: Math.max(0, startCol - 3), row: startRow, color: 'red' },
+        { col: startCol + bpCols + 2, row: startRow + 1, color: 'amber' },
+        { col: startCol + 1, row: Math.min(grid.rows - 1, startRow + bpRows + 1), color: 'cyan' },
+      ],
+      hyphaeLinks: [
+        { from: { col: startCol - 1, row: startRow }, to: { col: startCol + bpCols, row: startRow } },
+        { from: { col: startCol - 1, row: startRow + bpRows - 1 }, to: { col: startCol + bpCols, row: startRow + bpRows - 1 } },
+        { from: { col: startCol, row: startRow - 1 }, to: { col: startCol, row: startRow + bpRows } },
+        { from: { col: startCol + bpCols - 1, row: startRow - 1 }, to: { col: startCol + bpCols - 1, row: startRow + bpRows } },
+      ],
+      hint: 'Level 3: Navigate the expanded grid and interconnected hyphae network to enclose 20 cells.',
+    };
+  }
+
   if (levelNumber === 2) {
     const bpCols = 4;
     const bpRows = 3;

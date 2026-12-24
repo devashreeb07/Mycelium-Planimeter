@@ -124,7 +124,7 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
       state.tutorial.exactMatch = true;
       state.resources += CONFIG.completionBonus;
       completeTitle.textContent = `${state.levelName.split(':')[0]} Complete!`;
-      btnNextLevel.style.display = state.level < 2 ? '' : 'none';
+      btnNextLevel.style.display = state.level < 3 ? '' : 'none';
       state.statusMessage = `${state.levelName.split(':')[0]} Complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
       completeSummary.textContent = `Area: ${comparison.area} / ${comparison.target} • Accuracy: 100% • Spores: ${state.resources} • Score: ${state.score}`;
       completeBanner.classList.remove('hidden');
