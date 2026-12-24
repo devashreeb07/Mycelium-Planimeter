@@ -46,6 +46,8 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     levelName: level.name,
     theme: level.theme || 'tutorial',
     levelComplete: false,
+    barrierPhase: 0,
+    barrierTimer: 0,
     blueprint: level.blueprint,
     area: 0,
     targetArea: level.targetArea,

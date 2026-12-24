@@ -4,6 +4,7 @@ import { Renderer } from './renderer.js';
 import { CELL_STATE, isBarrierCell } from './grid.js';
 import { InputController } from './input.js';
 import { encloseTerritory, calculateMetrics, compareWithTarget } from './territory.js';
+import { BARRIER_PHASES, BARRIER_CYCLE_SECONDS, isBarrierActive } from './barriers.js';
 
 const canvas = document.getElementById('game-canvas');
 const btnStart = document.getElementById('btn-start');
@@ -141,14 +142,14 @@ function setBoundaryAt(cell, button) {
     updateHUD();
     return;
   }
-  if (isBarrierCell(current)) {
+  if (isBarrierCell(current) && isBarrierActive(current, state.barrierPhase)) {
     const label =
       current === CELL_STATE.BARRIER_RED
         ? 'Red'
         : current === CELL_STATE.BARRIER_AMBER
         ? 'Amber'
         : 'Cyan';
-    state.statusMessage = `${label} barrier — impassable! Trace around it.`;
+    state.statusMessage = `${label} barrier active — wait for phase shift or route around it.`;
     updateHUD();
     return;
   }
@@ -234,6 +235,17 @@ function loop(now) {
 
   if (state.running) {
     state.time += dt;
+  }
+
+  if (state.level >= 2 && !state.levelComplete) {
+    state.barrierTimer += dt;
+    if (state.barrierTimer >= BARRIER_CYCLE_SECONDS) {
+      state.barrierTimer = 0;
+      state.barrierPhase = (state.barrierPhase + 1) % BARRIER_PHASES.length;
+      const activeName = BARRIER_PHASES[state.barrierPhase].toUpperCase();
+      state.statusMessage = `Barrier phase shifted: ${activeName} barriers are now active.`;
+      updateHUD();
+    }
   }
 
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);

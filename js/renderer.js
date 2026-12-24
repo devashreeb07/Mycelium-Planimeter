@@ -1,5 +1,6 @@
 import { CONFIG } from './config.js';
 import { CELL_STATE } from './grid.js';
+import { isBarrierActive } from './barriers.js';
 
 export class Renderer {
   constructor(canvas) {
@@ -215,7 +216,7 @@ export class Renderer {
     this.ctx.drawImage(this.envCanvas, 0, 0, this.width, this.height);
   }
 
-  drawGrid(grid, hoveredCell, cursor) {
+  drawGrid(grid, hoveredCell, cursor, barrierPhase = 0) {
     if (!grid || grid.cols === 0 || grid.rows === 0) return;
 
     const ctx = this.ctx;
@@ -264,6 +265,7 @@ export class Renderer {
           cell === CELL_STATE.BARRIER_AMBER ||
           cell === CELL_STATE.BARRIER_CYAN
         ) {
+          const active = isBarrierActive(cell, barrierPhase);
           const palette =
             cell === CELL_STATE.BARRIER_RED
               ? { fill: 'rgba(224, 92, 92, 0.34)', stroke: '#e05c5c' }
@@ -271,17 +273,23 @@ export class Renderer {
               ? { fill: 'rgba(226, 184, 87, 0.34)', stroke: '#e2b857' }
               : { fill: 'rgba(77, 208, 225, 0.32)', stroke: '#4dd0e1' };
 
+          ctx.save();
+          ctx.globalAlpha = active ? 1 : 0.28;
           ctx.fillStyle = palette.fill;
           ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
           ctx.strokeStyle = palette.stroke;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = active ? 2 : 1;
+          if (!active) ctx.setLineDash([4, 3]);
           ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+          ctx.setLineDash([]);
 
-          // Diagonal barrier bar
-          ctx.beginPath();
-          ctx.moveTo(x + 6, y + size - 6);
-          ctx.lineTo(x + size - 6, y + 6);
-          ctx.stroke();
+          if (active) {
+            ctx.beginPath();
+            ctx.moveTo(x + 6, y + size - 6);
+            ctx.lineTo(x + size - 6, y + 6);
+            ctx.stroke();
+          }
+          ctx.restore();
         }
       }
     }
@@ -613,7 +621,7 @@ export class Renderer {
   render(state) {
     const now = performance.now() / 1000;
     this.clear();
-    this.drawGrid(state.grid, state.hoveredCell, state.cursor);
+    this.drawGrid(state.grid, state.hoveredCell, state.cursor, state.barrierPhase);
     this.drawBlueprint(state.grid, state.blueprint, now);
     this.drawAlignmentBeacon(
       state.grid,
