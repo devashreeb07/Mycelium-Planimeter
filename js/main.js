@@ -132,10 +132,20 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
       state.running = false;
       state.tutorial.exactMatch = true;
       state.resources += CONFIG.completionBonus;
-      completeTitle.textContent = `${state.levelName.split(':')[0]} Complete!`;
-      btnNextLevel.style.display = state.level < 3 ? '' : 'none';
-      state.statusMessage = `${state.levelName.split(':')[0]} Complete! +${CONFIG.completionBonus} spores bonus (${comparison.area}/${comparison.target}).`;
-      completeSummary.textContent = `Area: ${comparison.area} / ${comparison.target} • Accuracy: 100% • Spores: ${state.resources} • Score: ${state.score}`;
+      const pctEnergy = Math.round(state.energy);
+      const rating =
+        pctEnergy >= 60 && state.resources >= 15
+          ? '★★★ Master'
+          : pctEnergy >= 30 && state.resources >= 5
+          ? '★★☆ Skilled'
+          : '★☆☆ Complete';
+      const isFinal = state.level >= 3;
+      completeTitle.textContent = isFinal
+        ? 'All 3 Levels Complete!'
+        : `${state.levelName.split(':')[0]} Complete!`;
+      btnNextLevel.style.display = isFinal ? 'none' : '';
+      state.statusMessage = `${completeTitle.textContent} +${CONFIG.completionBonus} spores bonus (${rating}).`;
+      completeSummary.textContent = `Area: ${comparison.area}/${comparison.target} • Energy: ${pctEnergy}% • Spores: ${state.resources} • Score: ${state.score} • ${rating}`;
       completeBanner.classList.remove('hidden');
     } else {
       state.statusMessage = `Exact target match! ${comparison.area}/${comparison.target} cells (100% accuracy).`;
