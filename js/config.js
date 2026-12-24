@@ -21,4 +21,5 @@ export const CONFIG = {
   sporeCount: 38,
   initialBiomass: 0,
   initialScore: 0,
+  defaultTargetArea: 12,
 };

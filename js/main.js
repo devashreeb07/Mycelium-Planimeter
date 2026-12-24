@@ -2,12 +2,13 @@ import { createInitialState } from './state.js';
 import { Renderer } from './renderer.js';
 import { CELL_STATE } from './grid.js';
 import { InputController } from './input.js';
-import { encloseTerritory, calculateMetrics } from './territory.js';
+import { encloseTerritory, calculateMetrics, compareWithTarget } from './territory.js';
 
 const canvas = document.getElementById('game-canvas');
 const btnStart = document.getElementById('btn-start');
 const btnReset = document.getElementById('btn-reset');
 const statArea = document.getElementById('stat-area');
+const statTarget = document.getElementById('stat-target');
 const statBiomass = document.getElementById('stat-biomass');
 const statScore = document.getElementById('stat-score');
 const statusText = document.getElementById('status-text');
@@ -17,7 +18,8 @@ let state = createInitialState(renderer.width, renderer.height);
 let lastFrameTime = performance.now();
 
 function updateHUD() {
-  statArea.textContent = state.area.toFixed(2);
+  statArea.textContent = state.area.toFixed(0);
+  statTarget.textContent = String(state.targetArea);
   statBiomass.textContent = String(state.biomass);
   statScore.textContent = String(state.score);
   statusText.textContent = state.statusMessage;
@@ -47,11 +49,18 @@ function handleResize() {
 
 function syncTerritoryMetrics(newlyClaimed = 0) {
   const metrics = calculateMetrics(state.grid);
+  const comparison = compareWithTarget(metrics.area, state.targetArea);
   state.area = metrics.area;
+  state.accuracy = comparison.accuracy;
   state.biomass = metrics.biomass;
   state.score = metrics.score;
-  if (newlyClaimed > 0) {
-    state.statusMessage = `Enclosed +${newlyClaimed} cell${newlyClaimed === 1 ? '' : 's'}! Total area: ${state.area}`;
+
+  if (comparison.status === 'match') {
+    state.statusMessage = `Exact target match! ${comparison.area}/${comparison.target} cells (100% accuracy).`;
+  } else if (comparison.status === 'over') {
+    state.statusMessage = `Over target by ${comparison.delta} cell${comparison.delta === 1 ? '' : 's'} (${comparison.accuracy}% accuracy).`;
+  } else if (newlyClaimed > 0) {
+    state.statusMessage = `Enclosed +${newlyClaimed} cell${newlyClaimed === 1 ? '' : 's'} — ${Math.abs(comparison.delta)} more to reach target ${comparison.target}.`;
   }
   updateHUD();
 }

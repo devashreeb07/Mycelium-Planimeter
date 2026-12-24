@@ -28,6 +28,8 @@ export function createInitialState(width = 0, height = 0) {
     running: false,
     time: 0,
     area: 0,
+    targetArea: CONFIG.defaultTargetArea,
+    accuracy: 0,
     biomass: CONFIG.initialBiomass,
     score: CONFIG.initialScore,
     grid,
@@ -37,6 +39,6 @@ export function createInitialState(width = 0, height = 0) {
     hoveredCell: null,
     tracePath: [],
     nodes: [],
-    statusMessage: 'Trace a closed boundary around grid cells to enclose territory.',
+    statusMessage: `Target area: ${CONFIG.defaultTargetArea} cells. Trace a closed boundary to match it.`,
   };
 }

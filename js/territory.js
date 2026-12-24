@@ -75,3 +75,21 @@ export function calculateMetrics(grid) {
     score: claimed * 10 + boundary,
   };
 }
+
+export function compareWithTarget(area, targetArea) {
+  const safeTarget = Math.max(1, targetArea);
+  const delta = area - safeTarget;
+  const accuracy = Math.max(0, Math.round((1 - Math.abs(delta) / safeTarget) * 100));
+
+  let status = 'under';
+  if (delta === 0) status = 'match';
+  else if (delta > 0) status = 'over';
+
+  return {
+    area,
+    target: safeTarget,
+    delta,
+    accuracy,
+    status,
+  };
+}
