@@ -41,6 +41,7 @@ function handleResize() {
   state.grid.resize(renderer.width, renderer.height);
   state.cursor.col = Math.min(state.cursor.col, Math.max(0, state.grid.cols - 1));
   state.cursor.row = Math.min(state.cursor.row, Math.max(0, state.grid.rows - 1));
+  state.planimeter.configureForGrid(state.grid);
 }
 
 function setBoundaryAt(cell, button) {
@@ -105,6 +106,7 @@ function loop(now) {
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
   const half = state.grid.cellSize / 2;
   state.boundaryWheel.update(targetCell.x + half, targetCell.y + half, dt);
+  state.planimeter.solve(state.boundaryWheel.x, state.boundaryWheel.y);
 
   renderer.render(state);
   requestAnimationFrame(loop);

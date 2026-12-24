@@ -411,9 +411,74 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawPlanimeter(planimeter) {
+    if (!planimeter) return;
+
+    const ctx = this.ctx;
+    const { pole, elbow, tracer, aligned } = planimeter;
+
+    ctx.save();
+
+    // Subtle arm shadows / organic glow
+    ctx.strokeStyle = aligned
+      ? 'rgba(124, 232, 159, 0.22)'
+      : 'rgba(224, 108, 108, 0.35)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pole.x, pole.y);
+    ctx.lineTo(elbow.x, elbow.y);
+    ctx.lineTo(tracer.x, tracer.y);
+    ctx.stroke();
+
+    // Primary pole & tracer arms
+    ctx.strokeStyle = aligned ? 'rgba(226, 184, 87, 0.72)' : '#e06c6c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pole.x, pole.y);
+    ctx.lineTo(elbow.x, elbow.y);
+    ctx.lineTo(tracer.x, tracer.y);
+    ctx.stroke();
+
+    // Pole anchor
+    ctx.fillStyle = '#0c1510';
+    ctx.strokeStyle = CONFIG.colors.node;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(pole.x, pole.y, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = CONFIG.colors.node;
+    ctx.beginPath();
+    ctx.arc(pole.x, pole.y, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Elbow joint
+    ctx.fillStyle = '#112018';
+    ctx.strokeStyle = CONFIG.colors.mycelium;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(elbow.x, elbow.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tiny angle readout near elbow
+    const deg = Math.round((planimeter.elbowAngle * 180) / Math.PI);
+    ctx.fillStyle = CONFIG.colors.textMuted;
+    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`${deg}°`, elbow.x + 8, elbow.y - 4);
+
+    ctx.restore();
+  }
+
   render(state) {
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor);
+    this.drawPlanimeter(state.planimeter);
     this.drawBoundaryWheel(state.boundaryWheel);
     this.drawSpores(performance.now() / 1000);
     this.drawOrigin();

@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js';
 import { Grid } from './grid.js';
 import { BoundaryWheel } from './wheel.js';
+import { Planimeter } from './planimeter.js';
 
 export function createInitialState(width = 0, height = 0) {
   const grid = new Grid(CONFIG.gridSize);
@@ -15,7 +16,13 @@ export function createInitialState(width = 0, height = 0) {
 
   const boundaryWheel = new BoundaryWheel(Math.floor(grid.cellSize * 0.62), 8);
   const center = grid.cellToScreen(cursor.col, cursor.row);
-  boundaryWheel.reset(center.x + grid.cellSize / 2, center.y + grid.cellSize / 2);
+  const cx = center.x + grid.cellSize / 2;
+  const cy = center.y + grid.cellSize / 2;
+  boundaryWheel.reset(cx, cy);
+
+  const planimeter = new Planimeter();
+  planimeter.configureForGrid(grid);
+  planimeter.solve(cx, cy);
 
   return {
     running: false,
@@ -26,8 +33,9 @@ export function createInitialState(width = 0, height = 0) {
     grid,
     cursor,
     boundaryWheel,
+    planimeter,
     hoveredCell: null,
     nodes: [],
-    statusMessage: 'Move cursor or click/drag to roll the hyphae boundary wheel.',
+    statusMessage: 'Planimeter aligned — move cursor or trace grid boundaries.',
   };
 }
