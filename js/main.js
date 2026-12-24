@@ -94,6 +94,7 @@ function toggleRunning() {
 function loadLevel(levelNumber) {
   state = createInitialState(renderer.width, renderer.height, levelNumber);
   renderer.setTheme(state.theme);
+  completeTitle.style.color = '';
   completeBanner.classList.add('hidden');
   tutorialCard.style.display = state.level === 1 ? '' : 'none';
   updateHUD();
@@ -321,6 +322,17 @@ function loop(now) {
     state.time += dt;
     if (!state.levelComplete && state.energy > 0) {
       state.energy = Math.max(0, state.energy - dt * 0.6);
+      if (state.energy <= 0) {
+        state.levelComplete = true;
+        state.running = false;
+        completeTitle.textContent = 'Network Depleted — Defeat';
+        completeTitle.style.color = '#e05c5c';
+        btnNextLevel.style.display = 'none';
+        completeSummary.textContent = `Area: ${state.area}/${state.targetArea} • Spores: ${state.resources} • Score: ${state.score}`;
+        state.statusMessage = 'Defeat — network energy ran out. Press R or Play Again to restart.';
+        completeBanner.classList.remove('hidden');
+        updateHUD();
+      }
     }
   }
 
