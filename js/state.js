@@ -2,6 +2,7 @@ import { CONFIG } from './config.js';
 import { Grid } from './grid.js';
 import { BoundaryWheel } from './wheel.js';
 import { Planimeter } from './planimeter.js';
+import { getLevelConfig } from './levels.js';
 
 export function createInitialState(width = 0, height = 0) {
   const grid = new Grid(CONFIG.gridSize);
@@ -24,14 +25,19 @@ export function createInitialState(width = 0, height = 0) {
   planimeter.configureForGrid(grid);
   planimeter.solve(cx, cy);
 
+  const level = getLevelConfig(1, grid);
+
   return {
     running: false,
     time: 0,
+    level: level.number,
+    levelName: level.name,
+    blueprint: level.blueprint,
     area: 0,
-    targetArea: CONFIG.defaultTargetArea,
+    targetArea: level.targetArea,
     targetCompleted: false,
     accuracy: 0,
-    resources: CONFIG.initialResources,
+    resources: level.initialResources,
     biomass: CONFIG.initialBiomass,
     score: CONFIG.initialScore,
     grid,
@@ -41,6 +47,6 @@ export function createInitialState(width = 0, height = 0) {
     hoveredCell: null,
     tracePath: [],
     nodes: [],
-    statusMessage: `Target area: ${CONFIG.defaultTargetArea} cells. Trace a closed boundary to match it.`,
+    statusMessage: level.hint,
   };
 }

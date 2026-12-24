@@ -501,13 +501,47 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawBlueprint(grid, blueprint, time) {
+    if (!grid || !blueprint) return;
+
+    const ctx = this.ctx;
+    const size = grid.cellSize;
+    const x = grid.offsetX + blueprint.col * size;
+    const y = grid.offsetY + blueprint.row * size;
+    const w = blueprint.cols * size;
+    const h = blueprint.rows * size;
+    const pulse = 0.55 + 0.35 * Math.sin(time * 2.4);
+
+    ctx.save();
+    ctx.fillStyle = `rgba(124, 232, 159, ${0.06 + pulse * 0.04})`;
+    ctx.fillRect(x, y, w, h);
+
+    ctx.strokeStyle = `rgba(226, 184, 87, ${pulse})`;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 5]);
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    ctx.setLineDash([]);
+
+    if (blueprint.label) {
+      ctx.fillStyle = 'rgba(226, 184, 87, 0.9)';
+      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(blueprint.label, x + w / 2, y - 6);
+    }
+
+    ctx.restore();
+  }
+
   render(state) {
+    const now = performance.now() / 1000;
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor);
+    this.drawBlueprint(state.grid, state.blueprint, now);
     this.drawTracePath(state.grid, state.tracePath);
     this.drawPlanimeter(state.planimeter);
     this.drawBoundaryWheel(state.boundaryWheel);
-    this.drawSpores(performance.now() / 1000);
+    this.drawSpores(now);
     this.drawOrigin();
     this.drawCanvasInfo();
   }
