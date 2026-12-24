@@ -30,6 +30,12 @@ export function getLevelConfig(levelNumber, grid) {
         { col: startCol + bpCols + 2, row: startRow + 1, color: 'amber' },
         { col: startCol + 1, row: Math.min(grid.rows - 1, startRow + bpRows + 1), color: 'cyan' },
       ],
+      restrictedCells: [
+        { col: Math.max(0, startCol - 2), row: Math.max(0, startRow - 1) },
+        { col: Math.max(0, startCol - 3), row: Math.max(0, startRow - 1) },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 1), row: Math.min(grid.rows - 1, startRow + bpRows) },
+        { col: Math.min(grid.cols - 1, startCol + bpCols + 2), row: Math.min(grid.rows - 1, startRow + bpRows) },
+      ],
       hyphaeLinks: [
         { from: { col: startCol - 1, row: startRow }, to: { col: startCol + bpCols, row: startRow } },
         { from: { col: startCol - 1, row: startRow + bpRows - 1 }, to: { col: startCol + bpCols, row: startRow + bpRows - 1 } },

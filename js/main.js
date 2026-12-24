@@ -163,6 +163,11 @@ function setBoundaryAt(cell, button) {
     updateHUD();
     return;
   }
+  if (current === CELL_STATE.RESTRICTED) {
+    state.statusMessage = 'Restricted cavern rock — inaccessible section!';
+    updateHUD();
+    return;
+  }
   if (isBarrierCell(current) && isBarrierActive(current, state.barrierPhase)) {
     const label =
       current === CELL_STATE.BARRIER_RED
@@ -228,6 +233,12 @@ function moveCursor(dc, dr) {
   if (targetCell === CELL_STATE.DORMANT) {
     state.boundaryWheel.triggerPulse();
     state.statusMessage = 'Obstacle: dormant spore dead-end! Navigate around it.';
+    updateHUD();
+    return;
+  }
+  if (targetCell === CELL_STATE.RESTRICTED) {
+    state.boundaryWheel.triggerPulse();
+    state.statusMessage = 'Restricted section — inaccessible! Plan another route.';
     updateHUD();
     return;
   }

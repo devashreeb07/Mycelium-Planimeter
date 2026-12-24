@@ -46,6 +46,11 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
       if (code) grid.setCell(b.col, b.row, code);
     }
   }
+  if (level.restrictedCells) {
+    for (const rc of level.restrictedCells) {
+      grid.setCell(rc.col, rc.row, 7);
+    }
+  }
 
   return {
     running: false,

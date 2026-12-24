@@ -290,6 +290,17 @@ export class Renderer {
             ctx.stroke();
           }
           ctx.restore();
+        } else if (cell === CELL_STATE.RESTRICTED) {
+          ctx.fillStyle = 'rgba(20, 24, 28, 0.85)';
+          ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+          ctx.strokeStyle = 'rgba(110, 125, 135, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x + 3, y + 3);
+          ctx.lineTo(x + size - 3, y + size - 3);
+          ctx.moveTo(x + size - 3, y + 3);
+          ctx.lineTo(x + 3, y + size - 3);
+          ctx.stroke();
         }
       }
     }

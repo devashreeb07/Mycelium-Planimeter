@@ -8,6 +8,7 @@ export const CELL_STATE = {
   BARRIER_RED: 4,
   BARRIER_AMBER: 5,
   BARRIER_CYAN: 6,
+  RESTRICTED: 7,
 };
 
 export function isBarrierCell(cell) {
