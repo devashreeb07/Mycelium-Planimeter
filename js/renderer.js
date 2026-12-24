@@ -533,11 +533,49 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawAlignmentBeacon(grid, blueprint, aligned, time) {
+    if (!grid || !blueprint || aligned) return;
+
+    const ctx = this.ctx;
+    const size = grid.cellSize;
+    const targetCol = Math.max(0, blueprint.col - 1);
+    const targetRow = Math.max(0, blueprint.row - 1);
+    const pos = grid.cellToScreen(targetCol, targetRow);
+    const cx = pos.x + size / 2;
+    const cy = pos.y + size / 2;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 4.5);
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(226, 184, 87, ${0.45 + pulse * 0.5})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, size * (0.28 + pulse * 0.14), 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = CONFIG.colors.node;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(226, 184, 87, 0.9)';
+    ctx.font = '600 9px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('ALIGN', cx, pos.y - 3);
+    ctx.restore();
+  }
+
   render(state) {
     const now = performance.now() / 1000;
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor);
     this.drawBlueprint(state.grid, state.blueprint, now);
+    this.drawAlignmentBeacon(
+      state.grid,
+      state.blueprint,
+      state.tutorial?.aligned,
+      now
+    );
     this.drawTracePath(state.grid, state.tracePath);
     this.drawPlanimeter(state.planimeter);
     this.drawBoundaryWheel(state.boundaryWheel);

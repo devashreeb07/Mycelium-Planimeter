@@ -17,6 +17,7 @@ const statusText = document.getElementById('status-text');
 const tutMove = document.getElementById('tut-move');
 const tutRoll = document.getElementById('tut-roll');
 const tutTrace = document.getElementById('tut-trace');
+const tutAlign = document.getElementById('tut-align');
 
 const renderer = new Renderer(canvas);
 let state = createInitialState(renderer.width, renderer.height);
@@ -27,6 +28,20 @@ function updateTutorialUI() {
   tutMove.classList.toggle('done', state.tutorial.moved);
   tutRoll.classList.toggle('done', state.tutorial.rolled);
   tutTrace.classList.toggle('done', state.tutorial.traced);
+  tutAlign.classList.toggle('done', state.tutorial.aligned);
+}
+
+function checkAlignmentChallenge() {
+  if (!state.tutorial || state.tutorial.aligned || !state.blueprint) return;
+  const targetCol = Math.max(0, state.blueprint.col - 1);
+  const targetRow = Math.max(0, state.blueprint.row - 1);
+  if (state.cursor.col === targetCol && state.cursor.row === targetRow) {
+    state.tutorial.aligned = true;
+    state.resources += 5;
+    state.boundaryWheel.triggerPulse();
+    state.statusMessage = 'Planimeter aligned! +5 spores bonus.';
+    updateHUD();
+  }
 }
 
 function updateHUD() {
@@ -114,6 +129,7 @@ function setBoundaryAt(cell, button) {
     state.grid.setCell(cell.col, cell.row, target);
     state.boundaryWheel.triggerPulse();
     state.tutorial.traced = true;
+    checkAlignmentChallenge();
     recordTracePoint(cell);
     const newlyClaimed = encloseTerritory(state.grid);
     syncTerritoryMetrics(newlyClaimed);
@@ -143,6 +159,7 @@ function moveCursor(dc, dr) {
     state.cursor.col = nextCol;
     state.cursor.row = nextRow;
     state.tutorial.moved = true;
+    checkAlignmentChallenge();
     updateTutorialUI();
   }
 }
