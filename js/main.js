@@ -139,9 +139,9 @@ function syncTerritoryMetrics(newlyClaimed = 0) {
           : pctEnergy >= 30 && state.resources >= 5
           ? '★★☆ Skilled'
           : '★☆☆ Complete';
-      const isFinal = state.level >= 3;
+      const isFinal = state.level >= 4;
       completeTitle.textContent = isFinal
-        ? 'All 3 Levels Complete!'
+        ? 'All 4 Levels Complete!'
         : `${state.levelName.split(':')[0]} Complete!`;
       btnNextLevel.style.display = isFinal ? 'none' : '';
       state.statusMessage = `${completeTitle.textContent} +${CONFIG.completionBonus} spores bonus (${rating}).`;

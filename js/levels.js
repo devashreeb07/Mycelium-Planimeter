@@ -1,4 +1,54 @@
 export function getLevelConfig(levelNumber, grid) {
+  if (levelNumber === 4) {
+    const bpCols = 5;
+    const bpRows = 5;
+    const startCol = Math.max(3, Math.floor((grid.cols - bpCols) / 2));
+    const startRow = Math.max(3, Math.floor((grid.rows - bpRows) / 2));
+
+    const restrictedCells = [];
+    const addWall = (c, r) => {
+      if (grid.inBounds(c, r)) restrictedCells.push({ col: c, row: r });
+    };
+
+    // Winding fungal maze corridors framing the central chamber
+    for (let i = -3; i <= bpCols + 2; i++) {
+      if (i !== 2) addWall(startCol + i, startRow - 2);
+      if (i !== bpCols - 2) addWall(startCol + i, startRow + bpRows + 1);
+    }
+    for (let j = -1; j <= bpRows; j++) {
+      if (j !== 2) addWall(startCol - 3, startRow + j);
+      if (j !== bpRows - 2) addWall(startCol + bpCols + 2, startRow + j);
+    }
+
+    return {
+      number: 4,
+      name: 'Level 4: Fungal Maze',
+      theme: 'maze',
+      cellSize: 32,
+      targetArea: bpCols * bpRows,
+      initialResources: 72,
+      blueprint: {
+        col: startCol,
+        row: startRow,
+        cols: bpCols,
+        rows: bpRows,
+        label: `Maze Core (${bpCols}×${bpRows} = ${bpCols * bpRows})`,
+      },
+      restrictedCells,
+      dormantCells: [
+        { col: startCol - 2, row: startRow },
+        { col: startCol + bpCols + 1, row: startRow + bpRows - 1 },
+        { col: startCol + 1, row: startRow - 1 },
+      ],
+      barriers: [
+        { col: startCol - 3, row: startRow + 2, color: 'red' },
+        { col: startCol + 2, row: startRow - 2, color: 'amber' },
+        { col: startCol + bpCols + 2, row: startRow + bpRows - 2, color: 'cyan' },
+      ],
+      hint: 'Level 4: Navigate the fungal maze corridors and enclose the 5×5 Maze Core (25 cells).',
+    };
+  }
+
   if (levelNumber === 3) {
     const bpCols = 5;
     const bpRows = 4;

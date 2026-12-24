@@ -70,6 +70,7 @@ export class Renderer {
 
     // 1. Deep subterranean cavern radial gradient
     const isDeepGrove = this.theme === 'deep-grove';
+    const isMaze = this.theme === 'maze';
     const bgGrad = ctx.createRadialGradient(
       w * 0.5,
       h * 0.48,
@@ -78,9 +79,18 @@ export class Renderer {
       h * 0.5,
       Math.max(w, h) * 0.72
     );
-    bgGrad.addColorStop(0, isDeepGrove ? '#102429' : CONFIG.colors.cavernCenter);
-    bgGrad.addColorStop(0.65, isDeepGrove ? '#0a1216' : CONFIG.colors.background);
-    bgGrad.addColorStop(1, isDeepGrove ? '#05080b' : CONFIG.colors.cavernEdge);
+    bgGrad.addColorStop(
+      0,
+      isMaze ? '#1b1628' : isDeepGrove ? '#102429' : CONFIG.colors.cavernCenter
+    );
+    bgGrad.addColorStop(
+      0.65,
+      isMaze ? '#0f0c16' : isDeepGrove ? '#0a1216' : CONFIG.colors.background
+    );
+    bgGrad.addColorStop(
+      1,
+      isMaze ? '#07050a' : isDeepGrove ? '#05080b' : CONFIG.colors.cavernEdge
+    );
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
