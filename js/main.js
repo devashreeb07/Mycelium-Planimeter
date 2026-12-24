@@ -14,6 +14,8 @@ const statTarget = document.getElementById('stat-target');
 const statResources = document.getElementById('stat-resources');
 const statBiomass = document.getElementById('stat-biomass');
 const statScore = document.getElementById('stat-score');
+const barrierHud = document.getElementById('barrier-hud');
+const statBarrier = document.getElementById('stat-barrier');
 const statusText = document.getElementById('status-text');
 const tutMove = document.getElementById('tut-move');
 const tutRoll = document.getElementById('tut-roll');
@@ -59,6 +61,16 @@ function updateHUD() {
   statResources.textContent = String(state.resources);
   statBiomass.textContent = String(state.biomass);
   statScore.textContent = String(state.score);
+  if (state.level >= 2) {
+    barrierHud.style.display = '';
+    const activeName = BARRIER_PHASES[state.barrierPhase];
+    const remaining = Math.max(0, BARRIER_CYCLE_SECONDS - state.barrierTimer);
+    statBarrier.textContent = `${activeName.toUpperCase()} ${remaining.toFixed(1)}s`;
+    statBarrier.style.color =
+      activeName === 'red' ? '#e05c5c' : activeName === 'amber' ? '#e2b857' : '#4dd0e1';
+  } else {
+    barrierHud.style.display = 'none';
+  }
   statusText.textContent = state.statusMessage;
   btnStart.textContent = state.running ? 'Pause' : 'Start';
   updateTutorialUI();
@@ -258,8 +270,8 @@ function loop(now) {
       state.barrierPhase = (state.barrierPhase + 1) % BARRIER_PHASES.length;
       const activeName = BARRIER_PHASES[state.barrierPhase].toUpperCase();
       state.statusMessage = `Barrier phase shifted: ${activeName} barriers are now active.`;
-      updateHUD();
     }
+    updateHUD();
   }
 
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
