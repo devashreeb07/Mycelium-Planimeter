@@ -314,6 +314,41 @@ function loop(now) {
     updateHUD();
   }
 
+  if (state.movingSpores && state.movingSpores.length > 0 && !state.levelComplete) {
+    state.sporeTimer += dt;
+    if (state.sporeTimer >= 0.9) {
+      state.sporeTimer = 0;
+      for (const s of state.movingSpores) {
+        let nextCol = s.col + s.dc;
+        let nextRow = s.row + s.dr;
+        if (
+          nextCol < s.minCol ||
+          nextCol > s.maxCol ||
+          nextRow < s.minRow ||
+          nextRow > s.maxRow ||
+          !state.grid.inBounds(nextCol, nextRow) ||
+          state.grid.getCell(nextCol, nextRow) !== CELL_STATE.EMPTY
+        ) {
+          s.dc = -s.dc;
+          s.dr = -s.dr;
+          nextCol = s.col + s.dc;
+          nextRow = s.row + s.dr;
+        }
+        if (
+          state.grid.inBounds(nextCol, nextRow) &&
+          state.grid.getCell(nextCol, nextRow) === CELL_STATE.EMPTY
+        ) {
+          if (state.grid.getCell(s.col, s.row) === CELL_STATE.DORMANT) {
+            state.grid.setCell(s.col, s.row, CELL_STATE.EMPTY);
+          }
+          s.col = nextCol;
+          s.row = nextRow;
+          state.grid.setCell(s.col, s.row, CELL_STATE.DORMANT);
+        }
+      }
+    }
+  }
+
   const targetCell = state.grid.cellToScreen(state.cursor.col, state.cursor.row);
   const half = state.grid.cellSize / 2;
   state.boundaryWheel.update(targetCell.x + half, targetCell.y + half, dt);

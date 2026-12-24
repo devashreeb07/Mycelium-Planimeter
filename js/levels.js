@@ -40,6 +40,28 @@ export function getLevelConfig(levelNumber, grid) {
         { col: startCol + bpCols + 1, row: startRow + bpRows - 1 },
         { col: startCol + 1, row: startRow - 1 },
       ],
+      movingSpores: [
+        {
+          col: startCol - 1,
+          row: startRow - 1,
+          dc: 1,
+          dr: 0,
+          minCol: Math.max(0, startCol - 2),
+          maxCol: Math.min(grid.cols - 1, startCol + bpCols + 1),
+          minRow: startRow - 1,
+          maxRow: startRow - 1,
+        },
+        {
+          col: startCol + bpCols,
+          row: startRow + bpRows,
+          dc: -1,
+          dr: 0,
+          minCol: Math.max(0, startCol - 2),
+          maxCol: Math.min(grid.cols - 1, startCol + bpCols + 1),
+          minRow: startRow + bpRows,
+          maxRow: startRow + bpRows,
+        },
+      ],
       barriers: [
         { col: startCol - 3, row: startRow + 2, color: 'red' },
         { col: startCol + 2, row: startRow - 2, color: 'amber' },

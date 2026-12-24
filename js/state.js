@@ -51,6 +51,12 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
       grid.setCell(rc.col, rc.row, 7);
     }
   }
+  const movingSpores = (level.movingSpores || []).map((s) => ({ ...s }));
+  for (const s of movingSpores) {
+    if (grid.inBounds(s.col, s.row)) {
+      grid.setCell(s.col, s.row, 3);
+    }
+  }
 
   return {
     running: false,
@@ -61,6 +67,8 @@ export function createInitialState(width = 0, height = 0, levelNumber = 1) {
     levelComplete: false,
     barrierPhase: 0,
     barrierTimer: 0,
+    movingSpores,
+    sporeTimer: 0,
     blueprint: level.blueprint,
     hyphaeLinks: level.hyphaeLinks || [],
     area: 0,
