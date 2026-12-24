@@ -234,6 +234,23 @@ function toggleCellAtCursor() {
   setBoundaryAt({ col, row }, button);
 }
 
+function checkAdjacentSporeWarning() {
+  if (!state.grid || state.levelComplete) return;
+  const { col, row } = state.cursor;
+  const dirs = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  for (const [dc, dr] of dirs) {
+    if (state.grid.getCell(col + dc, row + dr) === CELL_STATE.DORMANT) {
+      state.statusMessage = 'Caution: dormant spore adjacent — plan a safe tracing route!';
+      return;
+    }
+  }
+}
+
 function moveCursor(dc, dr) {
   const nextCol = state.cursor.col + dc;
   const nextRow = state.cursor.row + dr;
@@ -263,7 +280,9 @@ function moveCursor(dc, dr) {
   state.cursor.row = nextRow;
   state.tutorial.moved = true;
   checkAlignmentChallenge();
+  checkAdjacentSporeWarning();
   updateTutorialUI();
+  updateHUD();
 }
 
 new InputController(canvas, {

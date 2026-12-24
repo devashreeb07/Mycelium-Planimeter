@@ -259,6 +259,12 @@ export class Renderer {
         } else if (cell === CELL_STATE.DORMANT) {
           ctx.fillStyle = 'rgba(92, 48, 56, 0.5)';
           ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+          // Subtle danger halo for safe-route planning
+          ctx.strokeStyle = 'rgba(224, 108, 108, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([2, 3]);
+          ctx.strokeRect(x - 1, y - 1, size + 2, size + 2);
+          ctx.setLineDash([]);
           ctx.strokeStyle = 'rgba(224, 108, 108, 0.65)';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
