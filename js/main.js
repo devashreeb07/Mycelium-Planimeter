@@ -194,13 +194,27 @@ function toggleCellAtCursor() {
 function moveCursor(dc, dr) {
   const nextCol = state.cursor.col + dc;
   const nextRow = state.cursor.row + dr;
-  if (state.grid.inBounds(nextCol, nextRow)) {
-    state.cursor.col = nextCol;
-    state.cursor.row = nextRow;
-    state.tutorial.moved = true;
-    checkAlignmentChallenge();
-    updateTutorialUI();
+  if (!state.grid.inBounds(nextCol, nextRow)) return;
+
+  const targetCell = state.grid.getCell(nextCol, nextRow);
+  if (targetCell === CELL_STATE.DORMANT) {
+    state.boundaryWheel.triggerPulse();
+    state.statusMessage = 'Obstacle: dormant spore dead-end! Navigate around it.';
+    updateHUD();
+    return;
   }
+  if (isBarrierCell(targetCell) && isBarrierActive(targetCell, state.barrierPhase)) {
+    state.boundaryWheel.triggerPulse();
+    state.statusMessage = 'Obstacle: active barrier! Wait for phase shift or route around it.';
+    updateHUD();
+    return;
+  }
+
+  state.cursor.col = nextCol;
+  state.cursor.row = nextRow;
+  state.tutorial.moved = true;
+  checkAlignmentChallenge();
+  updateTutorialUI();
 }
 
 new InputController(canvas, {
