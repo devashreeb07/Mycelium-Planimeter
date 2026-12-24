@@ -2,6 +2,7 @@ import { createInitialState } from './state.js';
 import { Renderer } from './renderer.js';
 import { CELL_STATE } from './grid.js';
 import { InputController } from './input.js';
+import { encloseTerritory, calculateMetrics } from './territory.js';
 
 const canvas = document.getElementById('game-canvas');
 const btnStart = document.getElementById('btn-start');
@@ -44,24 +45,56 @@ function handleResize() {
   state.planimeter.configureForGrid(state.grid);
 }
 
+function syncTerritoryMetrics(newlyClaimed = 0) {
+  const metrics = calculateMetrics(state.grid);
+  state.area = metrics.area;
+  state.biomass = metrics.biomass;
+  state.score = metrics.score;
+  if (newlyClaimed > 0) {
+    state.statusMessage = `Enclosed +${newlyClaimed} cell${newlyClaimed === 1 ? '' : 's'}! Total area: ${state.area}`;
+  }
+  updateHUD();
+}
+
+function recordTracePoint(cell) {
+  const last = state.tracePath[state.tracePath.length - 1];
+  if (!last || last.col !== cell.col || last.row !== cell.row) {
+    state.tracePath.push({ col: cell.col, row: cell.row });
+  }
+}
+
 function setBoundaryAt(cell, button) {
   if (!cell) return;
   const target = button === 2 ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
   state.grid.setCell(cell.col, cell.row, target);
   state.cursor = { col: cell.col, row: cell.row };
   state.boundaryWheel.triggerPulse();
+
+  if (target === CELL_STATE.BOUNDARY) {
+    recordTracePoint(cell);
+    const newlyClaimed = encloseTerritory(state.grid);
+    syncTerritoryMetrics(newlyClaimed);
+  } else {
+    state.tracePath = [];
+    syncTerritoryMetrics(0);
+  }
 }
 
 function toggleCellAtCursor() {
   const { col, row } = state.cursor;
   const current = state.grid.getCell(col, row);
   if (current === null) return;
-  state.grid.setCell(
-    col,
-    row,
-    current === CELL_STATE.BOUNDARY ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY
-  );
+  const next = current === CELL_STATE.BOUNDARY ? CELL_STATE.EMPTY : CELL_STATE.BOUNDARY;
+  state.grid.setCell(col, row, next);
   state.boundaryWheel.triggerPulse();
+
+  if (next === CELL_STATE.BOUNDARY) {
+    recordTracePoint({ col, row });
+    const newlyClaimed = encloseTerritory(state.grid);
+    syncTerritoryMetrics(newlyClaimed);
+  } else {
+    syncTerritoryMetrics(0);
+  }
 }
 
 function moveCursor(dc, dr) {

@@ -475,9 +475,36 @@ export class Renderer {
     ctx.restore();
   }
 
+  drawTracePath(grid, tracePath) {
+    if (!grid || !tracePath || tracePath.length < 2) return;
+
+    const ctx = this.ctx;
+    const half = grid.cellSize / 2;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(124, 232, 159, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(124, 232, 159, 0.55)';
+    ctx.shadowBlur = 8;
+
+    ctx.beginPath();
+    for (let i = 0; i < tracePath.length; i++) {
+      const p = grid.cellToScreen(tracePath[i].col, tracePath[i].row);
+      const x = p.x + half;
+      const y = p.y + half;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
   render(state) {
     this.clear();
     this.drawGrid(state.grid, state.hoveredCell, state.cursor);
+    this.drawTracePath(state.grid, state.tracePath);
     this.drawPlanimeter(state.planimeter);
     this.drawBoundaryWheel(state.boundaryWheel);
     this.drawSpores(performance.now() / 1000);

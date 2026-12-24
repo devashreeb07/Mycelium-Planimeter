@@ -35,7 +35,8 @@ export function createInitialState(width = 0, height = 0) {
     boundaryWheel,
     planimeter,
     hoveredCell: null,
+    tracePath: [],
     nodes: [],
-    statusMessage: 'Planimeter aligned — move cursor or trace grid boundaries.',
+    statusMessage: 'Trace a closed boundary around grid cells to enclose territory.',
   };
 }
