@@ -9,6 +9,7 @@ import { BARRIER_PHASES, BARRIER_CYCLE_SECONDS, isBarrierActive } from './barrie
 const canvas = document.getElementById('game-canvas');
 const btnStart = document.getElementById('btn-start');
 const btnReset = document.getElementById('btn-reset');
+const statLevel = document.getElementById('stat-level');
 const statArea = document.getElementById('stat-area');
 const statTarget = document.getElementById('stat-target');
 const statResources = document.getElementById('stat-resources');
@@ -57,6 +58,7 @@ function checkAlignmentChallenge() {
 }
 
 function updateHUD() {
+  statLevel.textContent = `${state.level}/4`;
   statArea.textContent = state.area.toFixed(0);
   statTarget.textContent = String(state.targetArea);
   statResources.textContent = String(state.resources);
